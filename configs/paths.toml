@@ -1,0 +1,54 @@
+# Dataset locations.
+#
+# Paths may start with "~" (expanded to the home directory). Relative paths are resolved
+# against the PROJECT ROOT (not the current working directory).
+# NOTE: folder names here contain significant spaces ("DATA copy", and "Mini project " which
+#       ENDS WITH A SPACE). TOML quoted strings preserve them exactly; the loader never strips
+#       whitespace. Always build paths via leaf_health.config, never by shell string-concatenation.
+#
+# Override any root at runtime with an env var, e.g. LEAF_DATASET_COFFEE_ROOT=/other/path
+
+[datasets.coffee]
+# Working copy placed in the project by the user (Phase 2). Verified byte-identical (SHA-256,
+# all 427 files) to the original at ~/Desktop/Mini project /DATA on 2026-11-24.
+# Git-ignored. Treated as read-only.
+root = "src/leaf_health/DATA copy"
+images_dir = "Images"
+labels_file = "coffee.xlsx"
+expected_count = 425
+id_column = "id"
+spad_reading_columns = ["SPAD_1", "SPAD_2", "SPAD_3", "SPAD_4", "SPAD_5"]
+spad_average_column = "SPAD_Avg"
+health_label_column = "Healthy/Unhealthy"
+# Direction of 0/1 is NOT documented in the file. Do not interpret until verified from the source.
+health_label_mapping = "UNVERIFIED"
+licence = "PENDING_VERIFICATION"
+
+[datasets.coffee_original]
+# Original, untouched source of the coffee dataset (provenance reference; folder ends with a space).
+root = "~/Desktop/Mini project /DATA"
+images_dir = "Images"
+labels_file = "coffee.xlsx"
+licence = "PENDING_VERIFICATION"
+
+[datasets.maize_spectral]
+# Canonical copy (a duplicate exists under "~/Desktop/Mini project /DATA_2").
+root = "~/Downloads/MLSdataset Spectral reflectance and SPAD value of maize leaves"
+r1_dir = "Spectral reflectance and SPAD value of maize leaves at R1 stage"
+r1_spad_file = "Spectral reflectance and SPAD value of maize leaves at R1 stage/SPAD value of maize leaf at R1 stage.xlsx"
+vegetative_file = "Spectral reflectance and SPAD value of maize leaves at V6 V8 and V12 stages.xlsx"
+licence = "PENDING_VERIFICATION"
+# Spectrometer data, NOT images: must never be used as labels for image-based models.
+modality = "point_spectral_reflectance"
+
+[datasets.wheat_images]
+root = "~/Downloads/Winter Wheat Leaf Images Dataset"
+images_dir = "Wheat Dataset"
+licence = "PENDING_VERIFICATION"
+# No label files exist. Not usable for supervised training in current form.
+labels = "NONE"
+
+[project]
+interim_dir = "data/interim"
+processed_dir = "data/processed"
+reports_dir = "reports"

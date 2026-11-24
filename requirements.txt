@@ -1,0 +1,28 @@
+# Leaf Health Analysis System — runtime & test dependencies
+# Target: Python 3.13, macOS arm64 (Apple Silicon), CPU execution (MPS optional).
+# The default PyPI wheels for torch on macOS arm64 are CPU + MPS builds; no extra index URL needed.
+# Exact resolved versions are recorded in requirements-lock.txt.
+
+# Deep learning
+torch>=2.6
+torchvision>=0.21
+
+# Image processing (headless build: no GUI deps)
+opencv-python-headless>=4.10
+
+# Numerics & data
+numpy>=2.1
+pandas>=2.2
+openpyxl>=3.1          # .xlsx reader backend for pandas (SPAD label files)
+
+# Classical ML / metrics
+scikit-learn>=1.6
+
+# Texture features (GLCM: graycomatrix / graycoprops) — added Phase 2
+scikit-image>=0.25
+
+# Plotting
+matplotlib>=3.9
+
+# Testing
+pytest>=8.3

@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.ipynb_checkpoints/
+
+# Never commit data or model artefacts
+data/raw/*
+!data/raw/README.md
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+!data/processed/coffee_splits.csv
+*.pt
+*.pth
+*.ckpt
+
+# Raw dataset copies placed inside the source tree — never track
+src/leaf_health/DATA copy/
+src/DATA COPY/
+*.zip
+

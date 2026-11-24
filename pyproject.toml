@@ -1,0 +1,13 @@
+[project]
+name = "leaf-health"
+version = "0.1.0"
+description = "AI-Based Leaf Health Analysis System"
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+    "dataset: requires the external datasets listed in configs/paths.toml",
+]
+addopts = "-ra"
