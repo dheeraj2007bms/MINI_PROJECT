@@ -1,0 +1,90 @@
+{
+  "name": "cnn_resnet18_fixed_epoch",
+  "target": "spad_mean_computed",
+  "target_definition": "mean of 5 SPAD-meter readings per leaf (coffee.xlsx)",
+  "train_target_range": [
+    8.6,
+    69.92
+  ],
+  "trained_on": "train split only (298 leaves); val used for evaluation; test split LOCKED/unseen",
+  "n_train": 298,
+  "train_ids_sha256": "8cee08853479b6d9ea6170eb1bc0fd61b85bc7e64a04f08b64233b8af070b7e4",
+  "split_manifest": "data/processed/coffee_splits.csv",
+  "split_manifest_sha256": "3f3370683c1d296fdbff97e2c3cefa7467d0e87537d0224262e07a0bf0a4f750",
+  "preprocessing": {
+    "loader": "load_working_rgb (EXIF orientation applied)",
+    "working_max_side": 1024,
+    "segmentation": {
+      "blur_ksize": 5,
+      "min_threshold": 12.0,
+      "dark_L_threshold": 90.0,
+      "open_ksize": 5,
+      "close_ksize": 15,
+      "tiny_coverage": 0.1,
+      "full_frame_coverage": 0.9,
+      "min_largest_component_share": 0.9
+    },
+    "feature_mask_erode_px": 3
+  },
+  "seed": 20261124,
+  "validation_metrics": {
+    "variant": "unweighted_mean_target",
+    "selection": "epoch chosen by TRAIN 5-fold CV; val unbiased",
+    "cv_mae_mean": 4.323021095317031,
+    "cv_mae_std": 0.5150068635685675,
+    "cv_rmse_mean": 6.037865139603343,
+    "cv_rmse_std": 0.9902204047620953,
+    "cv_r2_mean": 0.8784069582739313,
+    "cv_r2_std": 0.0337050994910104,
+    "val_n": 64.0,
+    "val_mae": 5.282656390320653,
+    "val_rmse": 6.746803698141699,
+    "val_r2": 0.8568601588661147,
+    "val_max_error": 19.139756499003095,
+    "val_bias": 3.5326205729075872,
+    "val_low_var_n": 58.0,
+    "val_low_var_mae": 5.45248203738931,
+    "val_low_var_rmse": 6.891976453488916,
+    "val_high_var_n": 6.0,
+    "val_high_var_mae": 3.6410084686569824,
+    "val_high_var_rmse": 5.136103610466715
+  },
+  "versions": {
+    "sklearn": "1.9.1",
+    "torch": "2.15.0"
+  },
+  "domain": "single detached coffee leaf, top-down, light neutral paper, realme 9 phone, indoor light",
+  "kind": "cnn",
+  "artifact": "models/cnn_resnet18_fixed_epoch.pt",
+  "architecture": "torchvision resnet18, fc->Dropout(0.2)+Linear(512,1)",
+  "input": "leaf_crop: eroded mask, background=ImageNet mean, square pad, 224x224, ImageNet normalisation",
+  "target_mean": 43.80181208053691,
+  "target_std": 17.423244466030877,
+  "epoch": 24,
+  "epoch_selection": "epoch chosen by TRAIN 5-fold CV; val unbiased",
+  "train_config": {
+    "epochs": 30,
+    "batch_size": 32,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "huber_beta": 0.25,
+    "seed": 20261124,
+    "device": "auto",
+    "pretrained": true,
+    "snapshot_epochs": "all"
+  },
+  "cv_5fold_train": {
+    "mae": [
+      4.323021095317031,
+      0.5150068635685675
+    ],
+    "rmse": [
+      6.037865139603343,
+      0.9902204047620953
+    ],
+    "r2": [
+      0.8784069582739313,
+      0.0337050994910104
+    ]
+  }
+}

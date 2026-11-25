@@ -12,6 +12,7 @@ data/interim/*
 data/processed/*
 !data/**/.gitkeep
 !data/processed/coffee_splits.csv
+!data/processed/coffee_splits.meta.json
 *.pt
 *.pth
 *.ckpt
@@ -21,3 +22,10 @@ src/leaf_health/DATA copy/
 src/DATA COPY/
 *.zip
 
+
+# Trained model artefacts (binary) — metadata JSON stays tracked
+models/*.joblib
+models/*.pt
+models/*.pth
+models/*.onnx
+models/*.npz
