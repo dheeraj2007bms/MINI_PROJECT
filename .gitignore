@@ -29,3 +29,8 @@ models/*.pt
 models/*.pth
 models/*.onnx
 models/*.npz
+
+# Pretrained/HF weights must never be committed (HF cache lives in ~/.cache/huggingface)
+*.safetensors
+*.bin
+*.gguf

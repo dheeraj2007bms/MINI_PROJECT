@@ -26,3 +26,9 @@ matplotlib>=3.9
 
 # Testing
 pytest>=8.3
+
+# Pretrained zero-shot leaf detector (Grounding DINO) + real-vs-fake validator (SigLIP) — added Phase 4A.
+# Weights are downloaded on first use to ~/.cache/huggingface (outside the repo, never committed).
+transformers>=5.0
+sentencepiece>=0.2     # SigLIP tokenizer
+protobuf>=5.0          # SigLIP tokenizer
