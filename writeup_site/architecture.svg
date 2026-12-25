@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" color="#14211a" viewBox="0 0 1220 560" role="img" aria-label="Pipeline: a leaf photo passes an input gate (Grounding DINO finds the leaf, SigLIP checks it is real). Rejected photos stop with a reason. Accepted photos go two ways: segmentation, 103 colour and texture features and an RBF-SVR give SPAD; an EfficientNet-B0 classifier gives stresses, which drive a cited remedy lookup. Both feed the report and web app.">
+<style>
+text{font-family:Manrope,Inter,Helvetica,Arial,sans-serif}
+.bx{fill:#fff;stroke:#c9d5cd;stroke-width:1.5}.grp{fill:none;stroke:#4d5e54;stroke-width:1.2;stroke-dasharray:5 5}
+.gb{fill:#fff;stroke:#1d7a48;stroke-width:2}.rb{fill:#fff;stroke:#8a4a22;stroke-width:2}.out{fill:#1d5a38}
+.no{fill:none;stroke:#c4301c;stroke-width:2}
+.t{font-weight:700;font-size:15px;fill:#14211a}.s{font-size:12px;fill:#4d5e54}
+.ot{font-weight:700;font-size:15px;fill:#eaf4ec}.os{font-size:12px;fill:#cfe3d4}
+.ln{stroke:#14211a;stroke-width:1.6;fill:none}.lg{stroke:#1d7a48;stroke-width:2;fill:none}.lr{stroke:#8a4a22;stroke-width:2;fill:none}.lx{stroke:#c4301c;stroke-width:2;fill:none}
+.al{font-weight:600;font-size:11.5px;fill:#4d5e54}.ag{fill:#1d7a48}.ar{fill:#8a4a22}.ax{fill:#c4301c}
+</style><rect width="1220" height="560" fill="#f3f7f4"/><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker>
+<marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ag"/></marker>
+<marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ar"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ax"/></marker>
+</defs>
+
+<!-- photo -->
+<rect class="bx" x="20" y="195" width="140" height="160" rx="12"/>
+<rect x="38" y="212" width="104" height="82" rx="6" fill="#f4f1ea" stroke="#d9d3c6"/>
+<path d="M58,280 C60,240 92,218 126,222 C124,258 98,284 58,280 Z" fill="#2f7a43"/>
+<path d="M58,280 C60,240 92,218 126,222 C110,236 90,250 74,266 Z" fill="#3f9455"/>
+<path d="M58,280 L118,228" stroke="#1d5a30" stroke-width="2" fill="none"/>
+<circle cx="96" cy="258" r="5" fill="#c98a2b"/><circle cx="84" cy="246" r="3.5" fill="#b8742a"/>
+<text class="t" x="90" y="320" text-anchor="middle">Leaf photo</text>
+<text class="s" x="90" y="338" text-anchor="middle">phone or upload</text>
+
+<line class="ln" x1="160" y1="275" x2="196" y2="275" marker-end="url(#ah)"/>
+
+<!-- gate -->
+<rect class="grp" x="200" y="140" width="190" height="270" rx="14"/>
+<text class="t" x="295" y="166" text-anchor="middle">Input gate</text>
+<rect class="bx" x="215" y="182" width="160" height="82" rx="10"/>
+<text class="t" x="295" y="214" text-anchor="middle">Grounding DINO</text>
+<text class="s" x="295" y="234" text-anchor="middle">finds the leaf</text>
+<text class="s" x="295" y="250" text-anchor="middle">(bounding box)</text>
+<line class="ln" x1="295" y1="264" x2="295" y2="292" marker-end="url(#ah)"/>
+<rect class="bx" x="215" y="296" width="160" height="96" rx="10"/>
+<text class="t" x="295" y="326" text-anchor="middle">SigLIP</text>
+<text class="s" x="295" y="346" text-anchor="middle">real-leaf check,</text>
+<text class="s" x="295" y="362" text-anchor="middle">threshold set on</text>
+<text class="s" x="295" y="378" text-anchor="middle">train leaves only</text>
+
+<!-- reject -->
+<line class="lx" x1="295" y1="410" x2="295" y2="466" marker-end="url(#ahx)"/>
+<text class="al" x="305" y="444">no leaf / not real</text>
+<rect class="no" x="205" y="470" width="180" height="64" rx="10"/>
+<text class="t" x="295" y="498" text-anchor="middle" fill="#c4301c" style="fill:#c4301c">Rejected</text>
+<text class="s" x="295" y="517" text-anchor="middle">reason shown, no prediction</text>
+
+<!-- branch -->
+<path class="ln" d="M390,275 H415"/>
+<path class="lg" d="M415,275 V130 H436" marker-end="url(#ahg)"/>
+<path class="lr" d="M415,275 V400 H436" marker-end="url(#ahr)"/>
+<text class="al" x="422" y="270">accepted</text>
+
+<!-- SPAD lane -->
+<text class="al" x="440" y="70" style="fill:#1d7a48">Chlorophyll (SPAD) lane</text>
+<rect class="gb" x="440" y="85" width="155" height="90" rx="10"/>
+<text class="t" x="517" y="118" text-anchor="middle">Segmentation</text>
+<text class="s" x="517" y="138" text-anchor="middle">LAB chroma + Otsu</text>
+<text class="s" x="517" y="154" text-anchor="middle">→ leaf mask</text>
+<line class="lg" x1="595" y1="130" x2="646" y2="130" marker-end="url(#ahg)"/>
+<rect class="gb" x="650" y="85" width="155" height="90" rx="10"/>
+<text class="t" x="727" y="118" text-anchor="middle">Features</text>
+<text class="s" x="727" y="138" text-anchor="middle">103 values: RGB,</text>
+<text class="s" x="727" y="154" text-anchor="middle">HSV, LAB, GLCM</text>
+<line class="lg" x1="805" y1="130" x2="856" y2="130" marker-end="url(#ahg)"/>
+<rect class="gb" x="860" y="85" width="155" height="90" rx="10"/>
+<text class="t" x="937" y="118" text-anchor="middle">RBF-SVR</text>
+<text class="s" x="937" y="138" text-anchor="middle">SPAD estimate</text>
+<text class="s" x="937" y="154" text-anchor="middle">± 4.56 (test MAE)</text>
+
+<!-- stress lane -->
+<text class="al" x="440" y="340" style="fill:#8a4a22">Disease and stress lane</text>
+<rect class="rb" x="440" y="355" width="365" height="90" rx="10"/>
+<text class="t" x="622" y="388" text-anchor="middle">EfficientNet-B0 stress classifier</text>
+<text class="s" x="622" y="408" text-anchor="middle">multi-label: Rust · Phoma · Miner · Cercospora</text>
+<text class="s" x="622" y="424" text-anchor="middle">trained on BRACOL (1,744 images)</text>
+<line class="lr" x1="805" y1="400" x2="856" y2="400" marker-end="url(#ahr)"/>
+<rect class="rb" x="860" y="355" width="155" height="90" rx="10"/>
+<text class="t" x="937" y="388" text-anchor="middle">Remedy lookup</text>
+<text class="s" x="937" y="408" text-anchor="middle">curated knowledge</text>
+<text class="s" x="937" y="424" text-anchor="middle">base, cited sources</text>
+
+<!-- separation note -->
+<line x1="937" y1="190" x2="937" y2="340" stroke="#4d5e54" stroke-width="1.2" stroke-dasharray="4 5"/>
+<circle cx="937" cy="265" r="11" fill="#f3f7f4" stroke="#c4301c" stroke-width="1.6"/>
+<path d="M931,259 L943,271 M943,259 L931,271" stroke="#c4301c" stroke-width="1.8"/>
+<text class="al" x="955" y="261">SPAD never</text>
+<text class="al" x="955" y="276">drives remedies</text>
+
+<!-- report -->
+<line class="lg" x1="1015" y1="130" x2="1066" y2="130" marker-end="url(#ahg)"/>
+<line class="lr" x1="1015" y1="400" x2="1066" y2="400" marker-end="url(#ahr)"/>
+<rect class="out" x="1070" y="85" width="135" height="360" rx="12"/>
+<text class="ot" x="1137" y="200" text-anchor="middle">Report</text>
+<text class="ot" x="1137" y="220" text-anchor="middle">+ web app</text>
+<text class="os" x="1137" y="252" text-anchor="middle">analyze_leaf()</text>
+<text class="os" x="1137" y="270" text-anchor="middle">JSON / Markdown</text>
+<text class="os" x="1137" y="300" text-anchor="middle">Streamlit UI</text>
+<text class="os" x="1137" y="318" text-anchor="middle">phone via QR</text>
+<text class="os" x="1137" y="348" text-anchor="middle">errors, warnings,</text>
+<text class="os" x="1137" y="366" text-anchor="middle">caveats</text>
+</svg>

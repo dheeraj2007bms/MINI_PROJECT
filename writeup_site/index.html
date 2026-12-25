@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaf health analysis system</title>
+<meta name="claude:search" content="A project write-up for an AI system that analyses coffee-leaf photos. It covers the problem, objectives, constraints, technologies, an architecture diagram, measured results, future work and conclusion. Deep green header with key figures, a left-to-right pipeline diagram, and bar charts of per-class scores. Similar to a capstone project report or technical case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1712);--ink:light-dark(#14211a,#e6eee8);--mute:light-dark(#4d5e54,#9fb2a6);
+--line:light-dark(#d6e0d9,#2a3a31);--card:light-dark(#f3f7f4,#16231b);
+--leaf:#1d5a38;--leafink:#eaf4ec;--bean:light-dark(#6b3f24,#c99a76);--cherry:light-dark(#c4301c,#ff6a52);
+--g:light-dark(#1d7a48,#5fcf8e);--r:light-dark(#8a4a22,#e0a072)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5.4vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin-bottom:18px}
+h3{font-size:18px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 14px;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--leaf);color:var(--leafink)}
+.hero p{font-size:clamp(17px,1.8vw,20px);opacity:.92;margin-top:16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 28px;margin-top:30px}
+.figs b{display:block;font:800 clamp(32px,4vw,44px)/1 Manrope,sans-serif}
+.figs span{font-size:14px;opacity:.85}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:10px 14px;border-radius:999px;background:var(--card)}
+nav a:hover,nav a:focus-visible{background:var(--leaf);color:var(--leafink);outline:none}
+section{border-bottom:1px solid var(--line)}
+.arch{background:var(--card)}
+figure{margin:0}
+.dia{overflow-x:auto}
+.dia svg{display:block;width:100%;min-width:720px;height:auto;color:var(--ink)}
+figcaption{color:var(--mute);font-size:14px;margin-top:12px;max-width:80ch}
+.bx{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.grp{fill:none;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:5 5}
+.gb{fill:var(--bg);stroke:var(--g);stroke-width:2}
+.rb{fill:var(--bg);stroke:var(--r);stroke-width:2}
+.out{fill:var(--leaf);stroke:none}
+.no{fill:none;stroke:var(--cherry);stroke-width:2}
+.t{font:700 15px Manrope,sans-serif;fill:currentColor}
+.s{font:500 12px Inter,sans-serif;fill:var(--mute)}
+.ot{font:700 15px Manrope,sans-serif;fill:#eaf4ec}.os{font:500 12px Inter,sans-serif;fill:#cfe3d4}
+.ln{stroke:currentColor;stroke-width:1.6;fill:none}
+.lg{stroke:var(--g);stroke-width:2;fill:none}.lr{stroke:var(--r);stroke-width:2;fill:none}.lx{stroke:var(--cherry);stroke-width:2;fill:none}
+.al{font:600 11.5px Inter,sans-serif;fill:var(--mute)}
+.ag{fill:var(--g)}.ar{fill:var(--r)}.ax{fill:var(--cherry)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px 32px;margin-top:30px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding-left:44px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--leaf);color:var(--leafink);font:700 14px/30px Manrope,sans-serif;text-align:center}
+.steps p,.cols p{font-size:15px;color:var(--mute);margin:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px}
+ul.obj{padding-left:20px;margin:0;display:grid;gap:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Manrope,sans-serif;font-size:14px;color:var(--mute)}
+td:first-child{font-weight:600;width:28%}
+.tech{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 40px}
+.tech div{padding:12px 0;border-bottom:1px solid var(--line)}
+.tech b{display:block;font:700 13px Manrope,sans-serif;color:var(--bean);margin-bottom:2px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:18px 28px;margin:8px 0 26px}
+.big b{display:block;font:800 clamp(30px,3.6vw,40px)/1 Manrope,sans-serif;color:var(--leaf)}
+:root[data-theme=dark] .big b{color:var(--g)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big b{color:var(--g)}}
+.big span{font-size:14px;color:var(--mute)}
+.bars{display:grid;gap:12px;max-width:640px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 48px;align-items:center;gap:12px;font-size:15px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--g)}
+.bar.low i{background:var(--cherry)}
+.bar em{font-style:normal;font-weight:600;text-align:right}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+.warn{color:var(--cherry);font-weight:600}
+ol.fut{margin:0;padding-left:22px;display:grid;gap:10px;columns:2}
+.fin{background:var(--leaf);color:var(--leafink)}
+.fin p{font-size:clamp(17px,1.8vw,19px);max-width:78ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero"><div class="in">
+<h1>Leaf health analysis system</h1>
+<p>A smartphone photo of a coffee leaf is enough to estimate its chlorophyll (SPAD) within about ±4.6 units and to flag Rust, Phoma, Leaf Miner and Cercospora, with cited remedy guidance. Every result comes with its error range, and bad inputs are rejected before any prediction.</p>
+<div class="figs">
+<div><b>4.56</b><span>SPAD mean absolute error, locked test (63 leaves)</span></div>
+<div><b>0.885</b><span>SPAD R², locked test</span></div>
+<div><b>0.935</b><span>Stress classifier macro AUROC, locked test</span></div>
+<div><b>98.4%</b><span>Real leaves accepted by the input gate</span></div>
+</div>
+</div></header>
+
+<nav aria-label="Sections">
+<a href="#problem">Problem</a><a href="#objectives">Objectives</a><a href="#constraints">Constraints</a><a href="#tech">Technologies</a><a href="#architecture">Architecture</a><a href="#outcomes">Outcomes</a><a href="#future">Future</a><a href="#conclusion">Conclusion</a>
+</nav>
+
+<section class="band arch" id="architecture"><div class="in">
+<h2>Architecture: one photo, two models, one report</h2>
+<figure>
+<div class="dia">
+<svg viewBox="0 0 1220 560" role="img" aria-label="Pipeline: a leaf photo passes an input gate (Grounding DINO finds the leaf, SigLIP checks it is real). Rejected photos stop with a reason. Accepted photos go two ways: segmentation, 103 colour and texture features and an RBF-SVR give SPAD; an EfficientNet-B0 classifier gives stresses, which drive a cited remedy lookup. Both feed the report and web app.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker>
+<marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ag"/></marker>
+<marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ar"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ax"/></marker>
+</defs>
+
+<!-- photo -->
+<rect class="bx" x="20" y="195" width="140" height="160" rx="12"/>
+<rect x="38" y="212" width="104" height="82" rx="6" fill="#f4f1ea" stroke="#d9d3c6"/>
+<path d="M58,280 C60,240 92,218 126,222 C124,258 98,284 58,280 Z" fill="#2f7a43"/>
+<path d="M58,280 C60,240 92,218 126,222 C110,236 90,250 74,266 Z" fill="#3f9455"/>
+<path d="M58,280 L118,228" stroke="#1d5a30" stroke-width="2" fill="none"/>
+<circle cx="96" cy="258" r="5" fill="#c98a2b"/><circle cx="84" cy="246" r="3.5" fill="#b8742a"/>
+<text class="t" x="90" y="320" text-anchor="middle">Leaf photo</text>
+<text class="s" x="90" y="338" text-anchor="middle">phone or upload</text>
+
+<line class="ln" x1="160" y1="275" x2="196" y2="275" marker-end="url(#ah)"/>
+
+<!-- gate -->
+<rect class="grp" x="200" y="140" width="190" height="270" rx="14"/>
+<text class="t" x="295" y="166" text-anchor="middle">Input gate</text>
+<rect class="bx" x="215" y="182" width="160" height="82" rx="10"/>
+<text class="t" x="295" y="214" text-anchor="middle">Grounding DINO</text>
+<text class="s" x="295" y="234" text-anchor="middle">finds the leaf</text>
+<text class="s" x="295" y="250" text-anchor="middle">(bounding box)</text>
+<line class="ln" x1="295" y1="264" x2="295" y2="292" marker-end="url(#ah)"/>
+<rect class="bx" x="215" y="296" width="160" height="96" rx="10"/>
+<text class="t" x="295" y="326" text-anchor="middle">SigLIP</text>
+<text class="s" x="295" y="346" text-anchor="middle">real-leaf check,</text>
+<text class="s" x="295" y="362" text-anchor="middle">threshold set on</text>
+<text class="s" x="295" y="378" text-anchor="middle">train leaves only</text>
+
+<!-- reject -->
+<line class="lx" x1="295" y1="410" x2="295" y2="466" marker-end="url(#ahx)"/>
+<text class="al" x="305" y="444">no leaf / not real</text>
+<rect class="no" x="205" y="470" width="180" height="64" rx="10"/>
+<text class="t" x="295" y="498" text-anchor="middle" style="fill:var(--cherry)">Rejected</text>
+<text class="s" x="295" y="517" text-anchor="middle">reason shown, no prediction</text>
+
+<!-- branch -->
+<path class="ln" d="M390,275 H415"/>
+<path class="lg" d="M415,275 V130 H436" marker-end="url(#ahg)"/>
+<path class="lr" d="M415,275 V400 H436" marker-end="url(#ahr)"/>
+<text class="al" x="422" y="270">accepted</text>
+
+<!-- SPAD lane -->
+<text class="al" x="440" y="70" style="fill:var(--g)">Chlorophyll (SPAD) lane</text>
+<rect class="gb" x="440" y="85" width="155" height="90" rx="10"/>
+<text class="t" x="517" y="118" text-anchor="middle">Segmentation</text>
+<text class="s" x="517" y="138" text-anchor="middle">LAB chroma + Otsu</text>
+<text class="s" x="517" y="154" text-anchor="middle">→ leaf mask</text>
+<line class="lg" x1="595" y1="130" x2="646" y2="130" marker-end="url(#ahg)"/>
+<rect class="gb" x="650" y="85" width="155" height="90" rx="10"/>
+<text class="t" x="727" y="118" text-anchor="middle">Features</text>
+<text class="s" x="727" y="138" text-anchor="middle">103 values: RGB,</text>
+<text class="s" x="727" y="154" text-anchor="middle">HSV, LAB, GLCM</text>
+<line class="lg" x1="805" y1="130" x2="856" y2="130" marker-end="url(#ahg)"/>
+<rect class="gb" x="860" y="85" width="155" height="90" rx="10"/>
+<text class="t" x="937" y="118" text-anchor="middle">RBF-SVR</text>
+<text class="s" x="937" y="138" text-anchor="middle">SPAD estimate</text>
+<text class="s" x="937" y="154" text-anchor="middle">± 4.56 (test MAE)</text>
+
+<!-- stress lane -->
+<text class="al" x="440" y="340" style="fill:var(--r)">Disease and stress lane</text>
+<rect class="rb" x="440" y="355" width="365" height="90" rx="10"/>
+<text class="t" x="622" y="388" text-anchor="middle">EfficientNet-B0 stress classifier</text>
+<text class="s" x="622" y="408" text-anchor="middle">multi-label: Rust · Phoma · Miner · Cercospora</text>
+<text class="s" x="622" y="424" text-anchor="middle">trained on BRACOL (1,744 images)</text>
+<line class="lr" x1="805" y1="400" x2="856" y2="400" marker-end="url(#ahr)"/>
+<rect class="rb" x="860" y="355" width="155" height="90" rx="10"/>
+<text class="t" x="937" y="388" text-anchor="middle">Remedy lookup</text>
+<text class="s" x="937" y="408" text-anchor="middle">curated knowledge</text>
+<text class="s" x="937" y="424" text-anchor="middle">base, cited sources</text>
+
+<!-- separation note -->
+<line x1="937" y1="190" x2="937" y2="340" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="4 5"/>
+<circle cx="937" cy="265" r="11" fill="var(--card)" stroke="var(--cherry)" stroke-width="1.6"/>
+<path d="M931,259 L943,271 M943,259 L931,271" stroke="var(--cherry)" stroke-width="1.8"/>
+<text class="al" x="955" y="261">SPAD never</text>
+<text class="al" x="955" y="276">drives remedies</text>
+
+<!-- report -->
+<line class="lg" x1="1015" y1="130" x2="1066" y2="130" marker-end="url(#ahg)"/>
+<line class="lr" x1="1015" y1="400" x2="1066" y2="400" marker-end="url(#ahr)"/>
+<rect class="out" x="1070" y="85" width="135" height="360" rx="12"/>
+<text class="ot" x="1137" y="200" text-anchor="middle">Report</text>
+<text class="ot" x="1137" y="220" text-anchor="middle">+ web app</text>
+<text class="os" x="1137" y="252" text-anchor="middle">analyze_leaf()</text>
+<text class="os" x="1137" y="270" text-anchor="middle">JSON / Markdown</text>
+<text class="os" x="1137" y="300" text-anchor="middle">Streamlit UI</text>
+<text class="os" x="1137" y="318" text-anchor="middle">phone via QR</text>
+<text class="os" x="1137" y="348" text-anchor="middle">errors, warnings,</text>
+<text class="os" x="1137" y="366" text-anchor="middle">caveats</text>
+</svg>
+</div>
+<figcaption>An accepted photo goes down two independent lanes. The SPAD lane works from 103 measured colour and texture features. The stress lane classifies the image directly, and only its detected stresses reach the remedy lookup. Both lanes meet in a single report.</figcaption>
+</figure>
+
+<ol class="steps">
+<li><h3>Input gate</h3><p>Grounding DINO, a zero-shot detector, draws a box around the leaf. SigLIP, an image-text model, scores whether it is a real leaf against a threshold calibrated on training leaves only. Failing photos stop here with a reason.</p></li>
+<li><h3>Segmentation</h3><p>The leaf is separated from the paper using LAB colour intensity (chroma) and an Otsu threshold. Hue is not used, so yellow and brown diseased tissue stays in the mask.</p></li>
+<li><h3>Features</h3><p>103 numbers describe the leaf: colour statistics in RGB, HSV and LAB, and GLCM texture.</p></li>
+<li><h3>SPAD model</h3><p>Ridge, ElasticNet, Random Forest, Extra Trees, gradient boosting and a ResNet18 CNN were compared. An RBF Support Vector Regressor won and was frozen.</p></li>
+<li><h3>Stress classifier</h3><p>EfficientNet-B0, fine-tuned on BRACOL as a multi-label model, since one leaf can carry several stresses at once.</p></li>
+<li><h3>Remedies and report</h3><p>Detected stresses are looked up in a curated, cited knowledge base. <code>analyze_leaf()</code> assembles predictions, error ranges, warnings and caveats into one report, shown in the Streamlit app.</p></li>
+</ol>
+</div></section>
+
+<section class="band" id="problem"><div class="in cols">
+<div><h2>Problem statement</h2></div>
+<div>
+<p>Checking the health of coffee plants today needs either a <strong>SPAD meter</strong>, a handheld chlorophyll meter that costs money and isn't always available, or <strong>an expert's eye</strong> to spot diseases such as rust or leaf miner, which is slow and subjective.</p>
+<p>This project asks whether <strong>an ordinary smartphone photo</strong> can do both jobs: estimate chlorophyll, detect common coffee-leaf stresses, and suggest grounded guidance, while being honest about what it doesn't know.</p>
+</div>
+</div></section>
+
+<section class="band" id="objectives"><div class="in cols">
+<div><h2>Objectives</h2></div>
+<ul class="obj">
+<li>Estimate a coffee leaf's <strong>SPAD value</strong> from a photo, replacing the meter.</li>
+<li><strong>Classify four stresses</strong>: Rust, Phoma, Leaf Miner and Cercospora (brown eye spot).</li>
+<li><strong>Reject bad inputs</strong>, such as photos with no leaf or a fake leaf, before predicting anything.</li>
+<li>Give <strong>remedy guidance</strong> only from a curated knowledge base with citations.</li>
+<li>Ship a <strong>simple web app</strong> that also opens on a phone over local Wi-Fi.</li>
+<li>Follow <strong>rigorous ML practice</strong>: leak-free splits, a test set evaluated once, reproducible results.</li>
+</ul>
+</div></section>
+
+<section class="band" id="constraints"><div class="in">
+<h2>Design constraints</h2>
+<table class="stack">
+<thead><tr><th>Constraint</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>Small dataset</td><td>425 coffee-leaf photos with SPAD readings, all from one phone camera (realme 9)</td></tr>
+<tr><td>Hardware</td><td>Runs on a MacBook (Apple Silicon) on the CPU, with no GPU or cloud</td></tr>
+<tr><td>Offline use</td><td>Works fully offline once the pretrained models are downloaded</td></tr>
+<tr><td>Controlled capture</td><td>The SPAD model learned from detached leaves on light paper, so field photos are out of domain</td></tr>
+<tr><td>Noisy labels</td><td>SPAD readings vary a lot within one leaf (standard deviation up to 18), which caps accuracy</td></tr>
+<tr><td>No "healthy" class</td><td>BRACOL has no healthy label, so the system never declares a leaf healthy</td></tr>
+<tr><td>Honesty</td><td>Species, nutrient and sensor outputs are marked "not enabled" rather than faked</td></tr>
+<tr><td>Scientific rigour</td><td>Splits keep near-duplicate leaves together and are locked by hash; the test set is used once</td></tr>
+</tbody>
+</table>
+</div></section>
+
+<section class="band" id="tech"><div class="in">
+<h2>Technologies used</h2>
+<div class="tech">
+<div><b>Language</b>Python 3.13</div>
+<div><b>Deep learning</b>PyTorch, torchvision (ResNet18, EfficientNet-B0)</div>
+<div><b>Classical ML</b>scikit-learn: SVR, Ridge, ElasticNet, Random Forest, Extra Trees, gradient boosting</div>
+<div><b>Image processing</b>OpenCV, scikit-image (GLCM texture)</div>
+<div><b>Pretrained models</b>Hugging Face Transformers: Grounding DINO, SigLIP</div>
+<div><b>Data</b>NumPy, pandas, openpyxl</div>
+<div><b>Web app</b>Streamlit, segno (QR code for phones)</div>
+<div><b>Charts</b>Matplotlib</div>
+<div><b>Testing and versioning</b>pytest (286 tests passing), Git</div>
+</div>
+</div></section>
+
+<section class="band" id="outcomes"><div class="in">
+<h2>Outcomes: accurate SPAD, strong on common diseases</h2>
+<div class="cols">
+<div>
+<h3>SPAD estimation, locked test set (63 leaves, evaluated once)</h3>
+<div class="big">
+<div><b>4.56</b><span>MAE (95% CI 3.65–5.55)</span></div>
+<div><b>5.97</b><span>RMSE</span></div>
+<div><b>0.885</b><span>R²</span></div>
+<div><b>+0.43</b><span>Bias</span></div>
+</div>
+<p>Test error matched validation (MAE 4.17), so the model generalises rather than overfitting. Leaf colour (saturation, green–red balance, lightness) drives the prediction, which fits the biology: chlorophyll is what makes leaves green.</p>
+</div>
+<div>
+<h3>Stress classifier, BRACOL locked test set</h3>
+<div class="big">
+<div><b>0.720</b><span>Macro-F1</span></div>
+<div><b>0.830</b><span>Weighted-F1</span></div>
+<div><b>0.935</b><span>Macro AUROC</span></div>
+</div>
+<div class="bars" id="f1"></div>
+<p class="note">F1 per class. <span class="warn">Cercospora is weak</span> because it has the fewest examples (18 in test).</p>
+</div>
+</div>
+<div class="cols" style="margin-top:34px">
+<div><h3>Input gate (validation leaves)</h3><p>The leaf was found in 100% of images, with box overlap (IoU) of 0.985 against the true mask. 98.4% of real leaves were accepted, and every synthetic non-leaf test image was rejected.</p></div>
+<div><h3>Engineering</h3><p>A working end-to-end app on desktop and phone, 286 automated tests passing, and data splits and model files locked by hash.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="future"><div class="in">
+<h2>Future enhancements</h2>
+<ol class="fut">
+<li><strong>Field photos:</strong> leaves on the plant with natural backgrounds</li>
+<li><strong>More crops</strong> beyond coffee</li>
+<li><strong>More Cercospora samples</strong> to lift its 0.39 F1</li>
+<li><strong>A verified "healthy" class</strong> from a dataset that has one</li>
+<li><strong>Real fake-leaf testing</strong> with plastic and silk leaves, which hasn't been measured yet</li>
+<li><strong>Nutrients and sensors:</strong> link SPAD to nitrogen with lab data; add soil and weather sensors</li>
+<li><strong>Native mobile app</strong> running on the device (TFLite or Core ML)</li>
+<li><strong>Agronomist review</strong> of the remedy knowledge base before farmers use it</li>
+<li><strong>Multi-language</strong> support for farmers</li>
+</ol>
+</div></section>
+
+<section class="band fin" id="conclusion"><div class="in">
+<h2>Conclusion</h2>
+<p>An ordinary smartphone photo can stand in for a SPAD meter: the system estimates chlorophyll within about ±4.6 SPAD units (R² 0.885) and detects common coffee-leaf diseases such as Rust and Phoma with high accuracy. It is built for trust. It rejects invalid inputs, reports its error ranges, gives only cited remedies, and refuses claims it cannot back with data. Leak-free splits and a one-time locked test mean the numbers reflect real performance. The result is a low-cost, offline-capable tool for precision agriculture, ready to grow into field use, more crops and full mobile deployment.</p>
+</div></section>
+
+<script>
+{
+const f1=[["Rust",0.940],["Phoma",0.833],["Leaf Miner",0.717],["Cercospora",0.389]];
+document.getElementById('f1').innerHTML=f1.map(([n,v])=>`<div class="bar${v<0.5?' low':''}"><span>${n}</span><i style="width:${v*100}%"></i><em>${v.toFixed(2)}</em></div>`).join('');
+}
+</script>
+</body>
+</html>
