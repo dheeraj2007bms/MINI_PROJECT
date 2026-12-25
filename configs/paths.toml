@@ -48,6 +48,21 @@ licence = "PENDING_VERIFICATION"
 # No label files exist. Not usable for supervised training in current form.
 labels = "NONE"
 
+[datasets.bracol]
+# BRACOL Arabica coffee leaf biotic-stress images (Phase 4B), placed in the project by the user.
+# Git-ignored (data/raw/*). Treated as read-only. Two Roboflow YOLOv8 *detection* exports of the same
+# leaf photos; the REVIEWED export (1744 images, superset) is the one used for training.
+root = "data/raw/bracol/archive (2)"
+export_dir = "BRACOL_REVIEWED_ANNOTATIONS/BRACOL_REVIEWED"
+original_export_dir = "BRACOL-ORIGINAL-ANNOTATIONS/BRACOL-ORIGINAL-DETECT"
+label_format = "yolov8_detection_boxes"
+classes = ["Cercospora", "Miner", "Phoma", "Rust"]
+# Image-level labels are DERIVED from box presence (multi-label). Images with an empty label file are
+# "no_annotated_symptom" - NOT verified healthy.
+empty_label_meaning = "UNVERIFIED"
+licence_stated_by_export = "CC BY 4.0 (Roboflow README.dataset.txt; not independently verified)"
+licence = "PENDING_VERIFICATION"
+
 [project]
 interim_dir = "data/interim"
 processed_dir = "data/processed"

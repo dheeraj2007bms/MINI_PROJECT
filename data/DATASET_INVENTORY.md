@@ -54,6 +54,20 @@ Status legend: ✅ verified locally · ⚠️ pending verification · ❌ not av
 
 ---
 
+## 4. BRACOL Arabica coffee leaf biotic stress: `bracol` (Phase 4B)
+
+| Field | Value |
+|---|---|
+| Location | `data/raw/bracol/archive (2)/`, placed in the project by the user. Git-ignored (`data/raw/*`), read-only, 349 MB. |
+| Provenance | Two Roboflow Universe YOLOv8 exports of the BRACOL leaf photos, described in Esgario, Krohling & Ventura (2020), *Comput. Electron. Agric.* 169:105162, doi:10.1016/j.compag.2019.105162. **REVIEWED:** `BRACOL_REVIEWED_ANNOTATIONS/BRACOL_REVIEWED`, workspace `detection-disease-coffe-leafs`, project `bracol-validado` v3, exported 2024-11-22, 1744 images. **ORIGINAL:** `BRACOL-ORIGINAL-ANNOTATIONS/BRACOL-ORIGINAL-DETECT`, workspace `jonatan-fragoso`, project `bracol-original-detect` v1, exported 2025-03-19, 1141 images. Neither export applied preprocessing or augmentation. |
+| Licence | CC BY 4.0, as stated in the Roboflow READMEs. ⚠️ Not independently verified, so the config keeps `licence = "PENDING_VERIFICATION"`. |
+| Image type | Single detached Arabica coffee leaf on light paper, landscape. All images are 2048×1024 and all decode with OpenCV. |
+| Labels | YOLO lesion **boxes** for 4 classes: `Cercospora`, `Miner`, `Phoma`, `Rust`. There are **no image-level labels**. Image labels are derived as **multi-label** from box presence: 333/1744 REVIEWED images have 2 or more stresses. 272 images have **empty** label files and are recorded as `no_annotated_symptom`. ⚠️ They are **not** verified as healthy. |
+| Verified locally | ✅ 1744 REVIEWED images, 1744 unique SHA-256, 0 exact duplicates. ✅ ORIGINAL is a subset of REVIEWED: the same 1141 photos, pixel-identical, but labels differ on 411 of them and Roboflow splits differ on 176, so only REVIEWED is used. ⚠️ 1 near-duplicate pair (ids 758/759, the same leaf photographed twice) is kept in one split group. |
+| Split | `data/processed/bracol_splits.csv`, SHA-256-locked in `.meta.json`. 70/15/15 by group, stratified by label combination, seed 20261125: train 1221 / val 262 / test 261. Roboflow's own splits are ignored. **The test split is locked** (`get_bracol_split("test")` raises `TestSetLockedError`). |
+| **Approved uses** | Image-level multi-label coffee-leaf stress classification: Cercospora / leaf miner / Phoma / rust. Passing a classifier-detected stress to `leaf_health.remedies.get_remedy`. |
+| **Blocked uses** | Treating `no_annotated_symptom` as a verified "healthy" label. SPAD or nutrient work (BRACOL has no SPAD or nutrient data). Mixing the two exports. |
+
 ## Gaps (no suitable labelled data available locally)
 
 | Pipeline stage | Status |

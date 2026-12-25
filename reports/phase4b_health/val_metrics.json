@@ -1,0 +1,125 @@
+{
+  "split": "val",
+  "model_id": "bracol_effnet_b0_multilabel_v1",
+  "best_epoch": 14,
+  "selection": "val macro-F1 @ 0.5",
+  "metrics_at_0.5": {
+    "n": 262,
+    "macro_f1": 0.7458945957359431,
+    "weighted_f1": 0.864694359111536,
+    "micro_f1": 0.8684684684684685,
+    "macro_balanced_accuracy": 0.8473296739108372,
+    "subset_accuracy": 0.7862595419847328,
+    "hamming_loss": 0.06965648854961833,
+    "macro_auroc": 0.9117718705460343,
+    "per_label": {
+      "Cercospora": {
+        "support": 20,
+        "precision": 0.4375,
+        "recall": 0.35,
+        "f1": 0.3888888888888889,
+        "balanced_accuracy": 0.6564049586776859,
+        "auroc": 0.7452479338842976,
+        "average_precision": 0.3648312156704204,
+        "threshold": 0.5
+      },
+      "Miner": {
+        "support": 33,
+        "precision": 0.7142857142857143,
+        "recall": 0.7575757575757576,
+        "f1": 0.7352941176470589,
+        "balanced_accuracy": 0.8569538176525076,
+        "auroc": 0.9609633452428212,
+        "average_precision": 0.8199267519412862,
+        "threshold": 0.5
+      },
+      "Phoma": {
+        "support": 120,
+        "precision": 0.8842975206611571,
+        "recall": 0.8916666666666667,
+        "f1": 0.8879668049792531,
+        "balanced_accuracy": 0.896537558685446,
+        "auroc": 0.944600938967136,
+        "average_precision": 0.9454489885487398,
+        "threshold": 0.5
+      },
+      "Rust": {
+        "support": 103,
+        "precision": 0.9532710280373832,
+        "recall": 0.9902912621359223,
+        "f1": 0.9714285714285714,
+        "balanced_accuracy": 0.9794223606277096,
+        "auroc": 0.9962752640898822,
+        "average_precision": 0.9958909735589742,
+        "threshold": 0.5
+      }
+    },
+    "derived_no_annotated_symptom": {
+      "support": 41,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "balanced_accuracy": 1.0
+    }
+  },
+  "metrics_at_val_tuned_thresholds": {
+    "n": 262,
+    "macro_f1": 0.7587815077393694,
+    "weighted_f1": 0.8728775239143588,
+    "micro_f1": 0.8773234200743495,
+    "macro_balanced_accuracy": 0.8409674766563228,
+    "subset_accuracy": 0.8053435114503816,
+    "hamming_loss": 0.06297709923664122,
+    "macro_auroc": 0.9117718705460343,
+    "per_label": {
+      "Cercospora": {
+        "support": 20,
+        "precision": 0.4444444444444444,
+        "recall": 0.4,
+        "f1": 0.42105263157894735,
+        "balanced_accuracy": 0.6793388429752066,
+        "auroc": 0.7452479338842976,
+        "average_precision": 0.3648312156704204,
+        "threshold": 0.45
+      },
+      "Miner": {
+        "support": 33,
+        "precision": 0.9523809523809523,
+        "recall": 0.6060606060606061,
+        "f1": 0.7407407407407407,
+        "balanced_accuracy": 0.8008468969167659,
+        "auroc": 0.9609633452428212,
+        "average_precision": 0.8199267519412862,
+        "threshold": 0.9
+      },
+      "Phoma": {
+        "support": 120,
+        "precision": 0.8842975206611571,
+        "recall": 0.8916666666666667,
+        "f1": 0.8879668049792531,
+        "balanced_accuracy": 0.896537558685446,
+        "auroc": 0.944600938967136,
+        "average_precision": 0.9454489885487398,
+        "threshold": 0.5
+      },
+      "Rust": {
+        "support": 103,
+        "precision": 0.9901960784313726,
+        "recall": 0.9805825242718447,
+        "f1": 0.9853658536585366,
+        "balanced_accuracy": 0.987146608047872,
+        "auroc": 0.9962752640898822,
+        "average_precision": 0.9958909735589742,
+        "threshold": 0.65
+      }
+    },
+    "derived_no_annotated_symptom": {
+      "support": 41,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "balanced_accuracy": 1.0
+    }
+  },
+  "note": "Thresholds were tuned on this same VAL set, so tuned-threshold VAL metrics are optimistic; the locked TEST evaluation is the unbiased estimate."
+}

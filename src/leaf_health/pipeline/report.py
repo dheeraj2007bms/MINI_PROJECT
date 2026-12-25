@@ -8,11 +8,15 @@ All model work is delegated to the frozen, verified modules:
   detection + validation + SPAD -> leaf_health.validation.gated_spad.detect_validate_and_predict_spad
                                    (which calls the untouched leaf_health.models.predict.predict_spad)
   segmentation overlay          -> leaf_health.preprocessing.segmentation (Phase 2)
-SPAD is reported as a numeric chlorophyll-meter estimate only. No health, disease, nutrient or
-remedy output is derived from it: those modules are NOT_ENABLED_PENDING_VERIFIED_DATA.
+  coffee-leaf stress (Phase 4B)  -> leaf_health.health.predict.predict_health (BRACOL EfficientNet-B0)
+  remedy advisory               -> leaf_health.remedies.get_remedy, fed ONLY classifier-detected BRACOL stresses
+SPAD is reported as a numeric chlorophyll-meter estimate only. No health, disease, nutrient or remedy output
+is derived from SPAD. Stress classification + remedies run only on accepted leaves and only when the BRACOL
+checkpoint is present (``health_enabled``); otherwise they stay NOT_ENABLED_PENDING_VERIFIED_DATA. Species,
+nutrient deficiency and environmental sensors remain NOT_ENABLED_PENDING_VERIFIED_DATA.
 
 CLI:  PYTHONPATH=src .venv/bin/python -m leaf_health.pipeline.report <image> [--crop] [--device mps]
-                                       [--out-md report.md] [--out-json report.json]
+                                       [--no-health] [--out-md report.md] [--out-json report.json]
 """
 
 from __future__ import annotations
@@ -29,6 +33,7 @@ from leaf_health.pipeline import NOT_ENABLED
 from leaf_health.validation import UNVERIFIED
 
 REPORT_VERSION = "5.0"
+HEALTH_REPORT_VERSION = "5.1"   # report with Phase 4B stress classification + grounded remedies
 SPAD_MODEL = "svr_rbf"
 # Phase 3B one-time locked test evaluation (reports/phase3_spad/test_metrics_svr_rbf.json; checked by tests)
 LOCKED_TEST_BENCHMARK = {"mae": 4.56, "rmse": 5.97, "r2": 0.885, "n": 63,
@@ -73,6 +78,39 @@ PIPELINE_COVERAGE = [
      "evidence": "Phase 3B locked test: MAE 4.56, RMSE 5.97, R² 0.885 (n=63)."},
     *[{"module": k.replace("_", " ").capitalize(), "status": v["status"], "evidence": v["reason"]} for k, v in UNENABLED_MODULES.items()],
 ]
+
+HEALTH_MODULE_KEYS = ("health_classification", "remedy_recommendation")
+HEALTH_CAVEATS = [
+    "Coffee-leaf stress classifier: BRACOL-trained (Arabica, leaf on light paper); classes Cercospora, leaf miner, "
+    "Phoma, rust only. Other disorders/crops are out of scope.",
+    "'no_annotated_symptom' is not a verified 'healthy' verdict; no remedy is looked up for it.",
+    "Remedy text is a static, citation-backed knowledge-base entry (not generated); verify with local extension "
+    "services and product labels before acting.",
+]
+
+
+def _health_coverage(bench: dict | None) -> list[dict]:
+    t = (bench or {}).get("test")
+    ev = (f"BRACOL locked test (one-time, n={t['n']}): macro-F1 {t['macro_f1']:.3f}, weighted-F1 {t['weighted_f1']:.3f}, "
+          f"macro balanced accuracy {t['macro_balanced_accuracy']:.3f}." if t else
+          "BRACOL validation only (locked test not yet evaluated).")
+    return [{"module": "Coffee-leaf stress classification (BRACOL EfficientNet-B0)", "status": "ACTIVE_VERIFIED_IN_DOMAIN",
+             "evidence": ev + " Arabica coffee leaves on light paper only."},
+            {"module": "Remedy recommendation (grounded lookup)", "status": "ACTIVE_VERIFIED",
+             "evidence": "Deterministic, citation-backed knowledge base (leaf_health.remedies); runs only for "
+                         "classifier-detected BRACOL stresses; never from SPAD."}]
+
+
+def remedy_advisory(health: dict) -> dict:
+    """get_remedy() for every classifier-detected stress (or a single NO_VERIFIED_DISEASE_DIAGNOSIS result)."""
+    from leaf_health.remedies import get_remedy
+    detected = health.get("detected_stresses") or []
+    results = [get_remedy(d["remedy_key"], confidence=d["probability"], min_confidence=d["threshold"]) for d in detected]
+    if not results:
+        results = [get_remedy(None)]
+    return {"diagnosis_source": health["model_id"], "input_diagnoses": [d["remedy_key"] for d in detected],
+            "any_remedy_available": any(r["remedy_available"] for r in results), "results": results}
+
 
 _REJECTION_TEXT = {
     "REJECT_FAKE_LEAF": "Classified as an artificial/fake leaf (real-vs-fake margin below the calibrated threshold).",
@@ -131,8 +169,13 @@ def _validation_section(val: dict | None) -> dict | None:
     return {k: val.get(k) for k in keys}
 
 
-def build_report(gate: dict, input_filename: str, *, timestamp_utc: str | None = None) -> dict:
-    """Pure report construction from a gated_spad result (testable without any model)."""
+def build_report(gate: dict, input_filename: str, *, timestamp_utc: str | None = None,
+                 health: dict | None = None, health_enabled: bool = False, health_benchmark: dict | None = None) -> dict:
+    """Pure report construction from a gated_spad result (testable without any model).
+
+    ``health_enabled=False`` (default) gives the Phase 5 report unchanged. With ``health_enabled=True`` the
+    report gains ``health_classification`` + ``remedy_advisory`` (None unless the leaf was accepted and a
+    ``health`` result from predict_health is supplied)."""
     det, val, spad_res = gate["detection"], gate["validation"], gate["spad_result"]
     accepted, stage = bool(gate["accepted"]), gate["rejection_stage"]
     reason = None
@@ -161,7 +204,7 @@ def build_report(gate: dict, input_filename: str, *, timestamp_utc: str | None =
             "interpretation_note": "Numeric chlorophyll-meter estimate only. No health, disease or nutrient verdict is "
                                    "derived from SPAD (no verified thresholds).",
         }
-    return {
+    report = {
         "report_version": REPORT_VERSION,
         "timestamp_utc": timestamp_utc or datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "input_filename": input_filename,
@@ -175,21 +218,46 @@ def build_report(gate: dict, input_filename: str, *, timestamp_utc: str | None =
         "pipeline_coverage": PIPELINE_COVERAGE,
         "scientific_caveats": SCIENTIFIC_CAVEATS,
     }
+    if health_enabled:
+        hc = None
+        if accepted and health is not None:
+            hc = dict(health)
+            if health_benchmark is not None:
+                hc["benchmark"] = health_benchmark
+        report["report_version"] = HEALTH_REPORT_VERSION
+        report["health_classification"] = hc
+        report["remedy_advisory"] = remedy_advisory(health) if hc is not None else None
+        report["unenabled_modules"] = {k: v for k, v in UNENABLED_MODULES.items() if k not in HEALTH_MODULE_KEYS}
+        report["pipeline_coverage"] = [c for c in PIPELINE_COVERAGE
+                                       if c["module"] not in {k.replace("_", " ").capitalize() for k in HEALTH_MODULE_KEYS}]
+        report["pipeline_coverage"][4:4] = _health_coverage(health_benchmark)
+        report["scientific_caveats"] = [*SCIENTIFIC_CAVEATS, *HEALTH_CAVEATS]
+    return report
 
 
 def analyze_leaf_with_visuals(image_path, use_detector_crop: bool = False, device: str = "cpu",
-                              input_filename: str | None = None) -> tuple[dict, dict]:
-    """Run the full pipeline; returns (report, visuals). visuals holds in-memory RGB uint8 arrays."""
+                              input_filename: str | None = None, use_health: bool = True) -> tuple[dict, dict]:
+    """Run the full pipeline; returns (report, visuals). visuals holds in-memory RGB uint8 arrays.
+    Stress classification runs on the same image the SPAD model saw (full photo, or detector crop)."""
+    from leaf_health.health import predict as health_predict
     from leaf_health.pipeline import visuals as vis
     from leaf_health.validation import leaf_detector
     from leaf_health.validation.gated_spad import detect_validate_and_predict_spad
 
     image_path = Path(image_path)
     gate = detect_validate_and_predict_spad(image_path, use_detector_crop, device=device)
-    report = build_report(gate, input_filename or image_path.name)
-
     rgb = leaf_detector.as_rgb(image_path)
     det = gate["detection"]
+    health_enabled = bool(use_health and health_predict.is_available())
+    health = bench = None
+    if health_enabled and gate["accepted"]:
+        src = leaf_detector.crop_detected_leaf(rgb, det["primary_box"]) if use_detector_crop else rgb
+        health = health_predict.predict_health(src, device=device)
+        health["input_source"] = "detector crop" if use_detector_crop else "full image"
+        bench = health_predict.benchmark()
+    report = build_report(gate, input_filename or image_path.name, health=health,
+                          health_enabled=health_enabled, health_benchmark=bench)
+
     visuals = {"input": rgb,
                "detection_overlay": vis.detection_overlay(rgb, det["primary_box"], det["primary_score"]),
                "segmentation_overlay": None, "segmentation_overlay_source": None}
@@ -208,8 +276,8 @@ def analyze_leaf_with_visuals(image_path, use_detector_crop: bool = False, devic
 
 
 def analyze_leaf(image_path, use_detector_crop: bool = False, device: str = "cpu",
-                 input_filename: str | None = None) -> dict:
-    return analyze_leaf_with_visuals(image_path, use_detector_crop, device, input_filename)[0]
+                 input_filename: str | None = None, use_health: bool = True) -> dict:
+    return analyze_leaf_with_visuals(image_path, use_detector_crop, device, input_filename, use_health)[0]
 
 
 def report_to_json(report: dict) -> str:
@@ -218,6 +286,38 @@ def report_to_json(report: dict) -> str:
 
 def _fmt(v, nd=3):
     return "—" if v is None else (f"{v:.{nd}f}" if isinstance(v, float) else str(v))
+
+
+def _health_markdown(r: dict) -> list[str]:
+    h, ra = r.get("health_classification"), r.get("remedy_advisory")
+    L = ["## Coffee leaf stress classification (BRACOL)", ""]
+    if h is None:
+        return L + ["Not run (input rejected).", "", "## Remedy & management advisory", "", "Not run (input rejected).", ""]
+    L += [f"**{h['predicted_class'].replace('_', ' ')}** — confidence {h['confidence']:.3f} "
+          f"({h['confidence_definition']}) · model `{h['model_id']}` · input: {h.get('input_source', '—')}", "",
+          "| Class | Probability | Threshold | Detected |", "|---|---|---|---|"]
+    det = {d["class"] for d in h["detected_stresses"]}
+    L += [f"| {k} | {p:.3f} | {h['thresholds'][k]:.2f} | {'yes' if k in det else 'no'} |" for k, p in h["probabilities"].items()]
+    t = (h.get("benchmark") or {}).get("test")
+    if t:
+        L += ["", f"Locked BRACOL test (n={t['n']}): macro-F1 {t['macro_f1']:.3f}, weighted-F1 {t['weighted_f1']:.3f}, "
+                  f"macro balanced accuracy {t['macro_balanced_accuracy']:.3f}."]
+    L += [""] + [f"- {c}" for c in h["caveats"]] + ["", "## Remedy & management advisory", ""]
+    for res in ra["results"]:
+        if not res["remedy_available"]:
+            L += [f"- `{res['status']}` — {res['message']}"]
+            continue
+        rem = res["remedy"]
+        L += [f"### {rem['canonical_name']} (`{res['matched_disease']}`, p={res['confidence']:.3f})", "",
+              f"*Causal agent:* {rem['causal_agent_type']}", "", "**Cultural & sanitation steps**", ""]
+        L += [f"- {x}" for x in rem["cultural_and_sanitation_steps"]]
+        L += ["", "**Scouting & monitoring**", ""] + [f"- {x}" for x in rem["scouting_and_monitoring_notes"]]
+        L += ["", "**General management classes**", ""] + [f"- {x}" for x in rem["general_management_classes"]]
+        L += ["", "**Sources**", ""] + [f"- {s['citation']} " + (f"doi:{s['doi']}" if s["doi"] else s["url"])
+                                         for s in res["source_references"]]
+        L += [""]
+    L += ["", f"> ⚠️ {ra['results'][0]['safety_disclaimer']}", ""]
+    return L
 
 
 def report_to_markdown(report: dict) -> str:
@@ -239,6 +339,8 @@ def report_to_markdown(report: dict) -> str:
               f"- {s['interpretation_note']}"]
         L += [f"- ⚠️ {a}" for a in s["advisories"]]
         L += [""]
+    if "health_classification" in r:
+        L += _health_markdown(r)
     d = r["detection"]
     L += ["## Detection (Grounding DINO)", "",
           "| Field | Value |", "|---|---|",
@@ -266,10 +368,11 @@ def main(argv=None):
     ap.add_argument("image")
     ap.add_argument("--crop", action="store_true", help="SPAD on the detector crop (experimental, out-of-domain)")
     ap.add_argument("--device", default="cpu", choices=["cpu", "mps"])
+    ap.add_argument("--no-health", action="store_true", help="skip the BRACOL stress classifier + remedies")
     ap.add_argument("--out-md")
     ap.add_argument("--out-json")
     a = ap.parse_args(argv)
-    rep = analyze_leaf(a.image, a.crop, a.device)
+    rep = analyze_leaf(a.image, a.crop, a.device, use_health=not a.no_health)
     if a.out_json:
         Path(a.out_json).write_text(report_to_json(rep))
     if a.out_md:

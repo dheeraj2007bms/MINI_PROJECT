@@ -1,0 +1,85 @@
+{
+  "model_id": "bracol_effnet_b0_multilabel_v1",
+  "created": "2026-11-25",
+  "task": "multi-label image classification of Arabica coffee leaf biotic stress (BRACOL)",
+  "architecture": "torchvision efficientnet_b0, ImageNet weights (EfficientNet_B0_Weights.IMAGENET1K_V1), new 4-way linear head",
+  "labels": [
+    "Cercospora",
+    "Miner",
+    "Phoma",
+    "Rust"
+  ],
+  "remedy_keys": {
+    "Cercospora": "cercospora",
+    "Miner": "leaf_miner",
+    "Phoma": "phoma",
+    "Rust": "rust"
+  },
+  "derived_outcome_when_no_label": "no_annotated_symptom",
+  "decision_thresholds": {
+    "Cercospora": 0.45,
+    "Miner": 0.9,
+    "Phoma": 0.5,
+    "Rust": 0.65
+  },
+  "threshold_source": "per-label F1-optimal on BRACOL VAL (grid 0.05-0.95)",
+  "preprocessing": {
+    "portrait": "rotate 90\u00b0 to landscape",
+    "aspect": "pad to 2:1 with median border colour",
+    "cache_hw": [
+      288,
+      576
+    ],
+    "input_hw": [
+      256,
+      512
+    ],
+    "normalise": "ImageNet mean/std",
+    "train_augmentation": "RandomResizedCrop(scale 0.8-1, ratio 1.8-2.2), h/v flips, rotation \u00b110\u00b0; NO colour jitter"
+  },
+  "hyperparameters": {
+    "epochs": 20,
+    "batch_size": 8,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "warmup_epochs": 1,
+    "early_stop_patience": 6,
+    "pos_weight": "sqrt(neg/pos) per label from TRAIN",
+    "selection": "val macro-F1 @ 0.5",
+    "seed": 20261125
+  },
+  "device": "mps",
+  "best_epoch": 14,
+  "epochs_run": 20,
+  "checkpoint": "bracol_health_best.pt",
+  "checkpoint_sha256": "f0288ff2e4e68fb1d3c478c74715aeb5a4285ba8dcb84c9b2f8501f67b66abf0",
+  "bracol_split_manifest_sha256": "06987f1739cec4d3b87412c15f4b37b798bd634cc9cca76081e11d6be8f4e590",
+  "train_ids_sha256": "9c9ba50ecc900f9932aef5a881cd0f641a3986afc0d69c84dc65311e7e8d61e6",
+  "val_ids_sha256": "65e7b872fd683026e3abde9bbb7d74370ef83c97f1b304b0c631cb089ee320c8",
+  "n_train": 1221,
+  "n_val": 262,
+  "val_metrics_at_0.5": {
+    "macro_f1": 0.7458945957359431,
+    "weighted_f1": 0.864694359111536,
+    "macro_balanced_accuracy": 0.8473296739108372,
+    "macro_auroc": 0.9117718705460343
+  },
+  "val_metrics_at_tuned_thresholds": {
+    "macro_f1": 0.7587815077393694,
+    "weighted_f1": 0.8728775239143588,
+    "macro_balanced_accuracy": 0.8409674766563228,
+    "macro_auroc": 0.9117718705460343
+  },
+  "baseline_val_macro_f1": {
+    "most_frequent": 0.0,
+    "stratified": 0.2736174264545808,
+    "uniform": 0.30914324531023807
+  },
+  "test_evaluated": false,
+  "versions": {
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "python": "3.13.18"
+  },
+  "determinism_note": "Seeds fixed (python/numpy/torch, DataLoader generator). MPS kernels are not bit-deterministic; re-training can differ slightly. Inference on CPU is deterministic."
+}

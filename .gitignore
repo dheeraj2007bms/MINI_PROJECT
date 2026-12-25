@@ -13,6 +13,8 @@ data/processed/*
 !data/**/.gitkeep
 !data/processed/coffee_splits.csv
 !data/processed/coffee_splits.meta.json
+!data/processed/bracol_splits.csv
+!data/processed/bracol_splits.meta.json
 *.pt
 *.pth
 *.ckpt

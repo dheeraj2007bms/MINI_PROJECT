@@ -35,3 +35,6 @@ protobuf>=5.0          # SigLIP tokenizer
 
 # Local web UI — added Phase 5 (runs offline once the HF weights are cached; set HF_HUB_OFFLINE=1)
 streamlit>=1.40
+
+# QR code for opening the UI on a phone over local Wi-Fi (pure Python, no deps) — added Mobile UI step
+segno>=1.6
