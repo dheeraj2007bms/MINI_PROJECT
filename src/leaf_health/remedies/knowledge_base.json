@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0",
+  "kb_version": "2026-11-25",
+  "crop": "Coffea arabica (Arabica coffee) - leaf conditions only",
+  "scope_note": "Static, human-curated reference text. Entries are looked up deterministically by a verified diagnosis key; nothing here is generated at run time, and nothing here is selected from SPAD values or from the unverified coffee 0/1 health_label_raw column.",
+  "taxonomy_source": {
+    "citation": "Esgario, J.G.M., Krohling, R.A., Ventura, J.A. (2020). Deep learning for classification and severity estimation of coffee leaf biotic stress. Computers and Electronics in Agriculture 169, 105162.",
+    "doi": "10.1016/j.compag.2019.105162",
+    "url": "https://arxiv.org/abs/1907.11561",
+    "supports": "Class set used here (healthy, leaf miner, rust, phoma, cercospora) for Arabica coffee leaf biotic stress."
+  },
+  "citation_verification": {
+    "method": "Each reference's existence, title and DOI/URL was confirmed by bibliographic web search on 2026-11-25.",
+    "limitation": "Full texts were not reviewed line by line. The cultural, scouting and management text is a conservative general summary of integrated-management practice, not a prescription. A qualified agronomist / extension officer must confirm it for the local situation."
+  },
+  "entries": {
+    "rust": {
+      "disease_id": "rust",
+      "canonical_name": "Coffee leaf rust",
+      "aliases": ["coffee leaf rust", "leaf rust", "coffee rust", "hemileia vastatrix", "hemileia", "ferrugem", "roya"],
+      "causal_agent_type": "Fungal pathogen (rust fungus) - Hemileia vastatrix (Basidiomycota, Pucciniales)",
+      "cultural_and_sanitation_steps": [
+        "Prefer rust-resistant or rust-tolerant cultivars when planting or renovating, as advised by the local coffee research / extension service.",
+        "Manage shade so that the canopy is not kept wet for long periods; excessive shade keeps leaves moist and can favour rust.",
+        "Prune and space plants to improve air movement and drying of foliage.",
+        "Maintain plant vigour with balanced fertilisation based on soil / leaf analysis recommended locally (stressed, heavily cropping plants are more affected).",
+        "Avoid moving plant material or handling wet infected foliage between plots; clean tools and clothing where local biosecurity guidance requires it.",
+        "Where the disease is not yet established (e.g. new regions), report suspected cases to the plant-protection authority instead of moving samples."
+      ],
+      "scouting_and_monitoring_notes": [
+        "Yellow-orange powdery spore masses on the underside of leaves; pale yellow spots on the upper surface that may merge.",
+        "Premature leaf fall and branch dieback in severe outbreaks.",
+        "Track incidence (percentage of leaves with lesions) on a fixed sample of plants at regular intervals, more often in warm, humid periods.",
+        "Note altitude, rainfall and shade conditions; epidemics have been associated with favourable weather and periods of low crop management investment."
+      ],
+      "general_management_classes": [
+        "Host resistance (resistant / tolerant cultivars).",
+        "Cultural management (shade, pruning, nutrition, plant density).",
+        "Monitoring / early-warning based timing of interventions.",
+        "Protectant fungicides (e.g. copper-based) and systemic fungicides (e.g. triazole group) - only products registered locally; active ingredient, rate, timing and pre-harvest interval depend on local extension rules, product labels and disease severity."
+      ],
+      "source_references": [
+        {
+          "citation": "Talhinhas, P., Batista, D., et al. (2017). The coffee leaf rust pathogen Hemileia vastatrix: one and a half centuries around the tropics. Molecular Plant Pathology 18(8), 1039-1051.",
+          "doi": "10.1111/mpp.12512",
+          "url": "https://doi.org/10.1111/mpp.12512",
+          "supports": "Causal agent, biology and global importance."
+        },
+        {
+          "citation": "Avelino, J., et al. (2015). The coffee rust crises in Colombia and Central America (2008-2013): impacts, plausible causes and proposed solutions. Food Security 7(2), 303-321.",
+          "doi": "10.1007/s12571-015-0446-9",
+          "url": "https://doi.org/10.1007/s12571-015-0446-9",
+          "supports": "Epidemic drivers; proposed solutions (resistant cultivars, early warning, adapted crop management, farmer training)."
+        },
+        {
+          "citation": "Pacific Pests, Pathogens & Weeds - Fact Sheet No. 141: Coffee leaf rust.",
+          "doi": null,
+          "url": "https://apps.lucidcentral.org/ppp_v9/pdf/web_full/coffee_rust_141.pdf",
+          "supports": "Symptoms, effect of excessive shade, resistant varieties, protectant (copper) and systemic (triazole) fungicide classes."
+        },
+        {
+          "citation": "Hawaii Department of Agriculture - New Pest Advisory NPA 20-03: Coffee leaf rust (Hemileia vastatrix).",
+          "doi": null,
+          "url": "https://hdoa.hawaii.gov/pi/files/2020/12/NPA-20-03-Coffee-leaf-rust-12-20.pdf",
+          "supports": "Symptoms; do not move suspect material; report suspected cases to the authority."
+        }
+      ],
+      "safety_disclaimer": "Informational reference only - not a prescription. Before taking any cultural or chemical action, verify this guidance with your local agricultural extension service or a qualified agronomist, and follow the product labels and pesticide regulations of your region (registered products, rates, timing, protective equipment, pre-harvest intervals). A diagnosis from an image must be confirmed in the field."
+    },
+    "leaf_miner": {
+      "disease_id": "leaf_miner",
+      "canonical_name": "Coffee leaf miner",
+      "aliases": ["leaf miner", "leaf-miner", "leafminer", "miner", "coffee leaf miner", "leucoptera coffeella", "leucoptera", "bicho-mineiro"],
+      "causal_agent_type": "Insect pest (moth larva; not a pathogen) - Leucoptera coffeella (Lepidoptera: Lyonetiidae)",
+      "cultural_and_sanitation_steps": [
+        "Conserve natural enemies (e.g. predatory wasps and parasitoids) by avoiding unnecessary broad-spectrum sprays.",
+        "Consider tolerant cultivars where the local research / extension service recommends them.",
+        "Keep plants vigorous with locally recommended nutrition and water management; hot, dry periods tend to favour outbreaks.",
+        "Use integrated pest management: base any intervention on monitoring and local action thresholds rather than calendar spraying."
+      ],
+      "scouting_and_monitoring_notes": [
+        "Brown, irregular blotch mines on the upper leaf surface; the papery mine surface can be peeled to reveal larvae or frass.",
+        "Count the percentage of leaves with live (occupied) mines on a fixed sample of plants from the upper / middle canopy.",
+        "Pheromone traps can be used to monitor adult moth activity where available.",
+        "Heavy infestations cause leaf drop, which reduces photosynthetic area."
+      ],
+      "general_management_classes": [
+        "Biological control (conservation of predators and parasitoids; bio-extracts under evaluation).",
+        "Host tolerance (tolerant cultivars).",
+        "Behavioural tools (pheromone-based monitoring).",
+        "Chemical control with locally registered insecticides only when monitoring indicates an economic threshold - active ingredient, rate and timing depend on local extension rules, product labels and infestation level."
+      ],
+      "source_references": [
+        {
+          "citation": "Dantas, J., et al. (2021). A Comprehensive Review of the Coffee Leaf Miner Leucoptera coffeella (Lepidoptera: Lyonetiidae) - A Major Pest for the Coffee Crop in Brazil and Others Neotropical Countries. Insects 12(12), 1130.",
+          "doi": "10.3390/insects12121130",
+          "url": "https://doi.org/10.3390/insects12121130",
+          "supports": "Biology, economic impact and control strategies (chemical control, bio-extracts, pheromones, tolerant cultivars, integrated approach)."
+        },
+        {
+          "citation": "Esgario, J.G.M., Krohling, R.A., Ventura, J.A. (2020). Deep learning for classification and severity estimation of coffee leaf biotic stress. Computers and Electronics in Agriculture 169, 105162.",
+          "doi": "10.1016/j.compag.2019.105162",
+          "url": "https://doi.org/10.1016/j.compag.2019.105162",
+          "supports": "Leaf-miner as an image-recognisable Arabica coffee leaf biotic stress class."
+        }
+      ],
+      "safety_disclaimer": "Informational reference only - not a prescription. Before taking any cultural or chemical action, verify this guidance with your local agricultural extension service or a qualified agronomist, and follow the product labels and pesticide regulations of your region (registered products, rates, timing, protective equipment, pre-harvest intervals). A diagnosis from an image must be confirmed in the field."
+    },
+    "phoma": {
+      "disease_id": "phoma",
+      "canonical_name": "Phoma leaf spot of coffee",
+      "aliases": ["phoma leaf spot", "phoma spot", "phoma spp", "phoma spp.", "phoma tarda", "boeremia coffeae", "ascochyta tarda"],
+      "causal_agent_type": "Fungal pathogen - Phoma spp. (Phoma tarda / Boeremia coffeae; Didymellaceae)",
+      "cultural_and_sanitation_steps": [
+        "Pay particular attention to cool, humid and wind-exposed plots (often at higher altitude); windbreaks are commonly used locally to reduce leaf injury - confirm with local extension.",
+        "Maintain balanced plant nutrition and vigour based on locally recommended soil / leaf analysis.",
+        "Prune to improve air movement and reduce prolonged leaf wetness.",
+        "Use monitoring / weather-based warning information, where available, to time interventions rather than fixed calendar schedules."
+      ],
+      "scouting_and_monitoring_notes": [
+        "Dark brown to black, irregular lesions on young leaves and shoot tips, which may cause leaf drop and tip dieback.",
+        "Record incidence regularly, especially during cool periods (published work reports about 15-20 C as favourable) with leaf wetness.",
+        "Note altitude and exposure of affected plots; incidence differs between sites."
+      ],
+      "general_management_classes": [
+        "Cultural management (windbreaks, nutrition, pruning).",
+        "Warning-system / monitoring based timing of interventions.",
+        "Locally registered fungicides - active ingredient, rate and timing depend on local extension rules, product labels and disease severity."
+      ],
+      "source_references": [
+        {
+          "citation": "Silva et al. (2025). Development of warning systems for Phoma leaf spot in coffee. Acta Scientiarum. Agronomy 47, e71454.",
+          "doi": null,
+          "url": "https://periodicos.uem.br/ojs/index.php/ActaSciAgron/article/download/71454/751375160046",
+          "supports": "Favourable temperature range; management so far by fixed fungicide schedules; motivation for warning systems."
+        },
+        {
+          "citation": "Q-bank / EPPO - Boeremia coffeae (EPPO code ASCOCF): taxonomy and synonyms (Phoma tarda, Ascochyta tarda, Phoma coffeae).",
+          "doi": null,
+          "url": "https://qbank.eppo.int/fungi/taxon/ASCOCF/",
+          "supports": "Causal agent name and synonyms."
+        },
+        {
+          "citation": "Esgario, J.G.M., Krohling, R.A., Ventura, J.A. (2020). Deep learning for classification and severity estimation of coffee leaf biotic stress. Computers and Electronics in Agriculture 169, 105162.",
+          "doi": "10.1016/j.compag.2019.105162",
+          "url": "https://doi.org/10.1016/j.compag.2019.105162",
+          "supports": "Phoma as an image-recognisable Arabica coffee leaf biotic stress class."
+        }
+      ],
+      "safety_disclaimer": "Informational reference only - not a prescription. Before taking any cultural or chemical action, verify this guidance with your local agricultural extension service or a qualified agronomist, and follow the product labels and pesticide regulations of your region (registered products, rates, timing, protective equipment, pre-harvest intervals). A diagnosis from an image must be confirmed in the field."
+    },
+    "cercospora": {
+      "disease_id": "cercospora",
+      "canonical_name": "Brown eye spot (Cercospora leaf spot) of coffee",
+      "aliases": ["brown eye spot", "brown eyespot", "cercospora leaf spot", "cercospora coffeicola", "cercosporiosis", "cercosporiose"],
+      "causal_agent_type": "Fungal pathogen - Cercospora coffeicola (sexual morph Mycosphaerella coffeicola)",
+      "cultural_and_sanitation_steps": [
+        "Correct plant stress: balanced nutrition based on locally recommended soil / leaf analysis and adequate water supply (weak, stressed plants are more affected).",
+        "Consider appropriate shading; in published Brazilian field work, disease was lowest in shaded organic plots and highest in full-sun conventional plots.",
+        "Protect young plants in nurseries from excess sun and nutrient stress.",
+        "Remove heavily affected fallen leaves / fruit from nursery areas where practical."
+      ],
+      "scouting_and_monitoring_notes": [
+        "Round brown spots with a pale grey-white centre and a reddish-brown to yellow halo ('eye' spot) on leaves; an atypical darker 'black spot' symptom is also attributed to C. coffeicola.",
+        "Lesions on berries can cause blotching and premature drop.",
+        "Track incidence, severity and leaf fall regularly; seasonal peaks have been reported (e.g. May-July in south-east Brazil)."
+      ],
+      "general_management_classes": [
+        "Plant-stress correction (nutrition, water, shade).",
+        "Cultural / nursery sanitation.",
+        "Locally registered fungicides - active ingredient, rate and timing depend on local extension rules, product labels and disease severity."
+      ],
+      "source_references": [
+        {
+          "citation": "Pacific Pests, Pathogens & Weeds - Fact Sheet No. 142: Coffee brown eye spot.",
+          "doi": null,
+          "url": "https://apps.lucidcentral.org/ppp_v9/pdf/web_full/coffee_browneye_spot_142.pdf",
+          "supports": "Symptoms, conditions and general management."
+        },
+        {
+          "citation": "Souza et al. (2015). A time series analysis of brown eye spot progress in conventional and organic coffee production systems. Plant Pathology.",
+          "doi": "10.1111/ppa.12250",
+          "url": "https://doi.org/10.1111/ppa.12250",
+          "supports": "Lower disease in shaded organic systems vs full-sun conventional; seasonal peak."
+        },
+        {
+          "citation": "Vale et al. (2021). Epitypification of Cercospora coffeicola and its involvement with two different symptoms on coffee leaves in Brazil. European Journal of Plant Pathology 159, 399-408.",
+          "doi": "10.1007/s10658-020-02170-y",
+          "url": "https://doi.org/10.1007/s10658-020-02170-y",
+          "supports": "C. coffeicola causes both brown eye spot and black spot symptoms."
+        }
+      ],
+      "safety_disclaimer": "Informational reference only - not a prescription. Before taking any cultural or chemical action, verify this guidance with your local agricultural extension service or a qualified agronomist, and follow the product labels and pesticide regulations of your region (registered products, rates, timing, protective equipment, pre-harvest intervals). A diagnosis from an image must be confirmed in the field."
+    },
+    "healthy": {
+      "disease_id": "healthy",
+      "canonical_name": "Healthy (no biotic stress diagnosed)",
+      "aliases": ["healthy", "no disease", "none detected"],
+      "informational_note": "No disease treatment is indicated for a leaf verified as healthy. Continue routine scouting.",
+      "routine_scouting_notes": [
+        "Inspect a fixed sample of plants regularly (upper and lower leaf surfaces) for rust pustules, leaf-miner mines and leaf spots.",
+        "Scout more frequently during weather favourable to disease or pests, and record what you see.",
+        "Report unusual symptoms to the local extension service."
+      ],
+      "source_references": [
+        {
+          "citation": "Esgario, J.G.M., Krohling, R.A., Ventura, J.A. (2020). Deep learning for classification and severity estimation of coffee leaf biotic stress. Computers and Electronics in Agriculture 169, 105162.",
+          "doi": "10.1016/j.compag.2019.105162",
+          "url": "https://doi.org/10.1016/j.compag.2019.105162",
+          "supports": "Healthy as a class in the Arabica coffee leaf biotic-stress taxonomy."
+        }
+      ],
+      "safety_disclaimer": "Informational reference only - not a prescription. Before taking any cultural or chemical action, verify this guidance with your local agricultural extension service or a qualified agronomist, and follow the product labels and pesticide regulations of your region (registered products, rates, timing, protective equipment, pre-harvest intervals). A diagnosis from an image must be confirmed in the field."
+    }
+  }
+}
